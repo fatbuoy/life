@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Via Alpina Packing Tracker — Sahani Suite</title>
+    
+    <!-- Favicon & Apple Touch Icon App Suite Assets -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M10 85 L50 20 L90 85 Z' fill='%23185fa5'/%3E%3Cpath d='M35 85 L50 50 L65 85 Z' fill='%230c2340'/%3E%3C/svg%3E">
+    <link class="apple-touch-icon" rel="apple-touch-icon" href="../../images/icons/gear-list.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Linked to the base design system -->
+    <link rel="stylesheet" href="../../shared/base.css">
+    <!-- Font Awesome CDN for clean vector icons (No Emojis) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Theme Overrides for this tracking app */
+        :root {
+            --app-primary:    #0c2340; /* Deep Navy Header */
+            --app-primary2:   #1a3a5c; /* Mid Navy Badges */
+            --app-primary3:   #2d5a8a; /* Light Navy Borders */
+            --app-accent:     #185fa5; /* Blue Actions/Checkboxes */
+            --app-accent-bright: #1d7ce8; /* Brighter high-contrast action blue */
+            --app-on-primary:    #ffffff;
+            --app-on-primary2:   #a8cfed;
+            --app-on-primary3:   #7fa8cc;
+        }
+
+        /* Premium Profile Switcher Segmented Deck Control */
+        .user-switcher-deck {
+            display: flex;
+            background: var(--border2);
+            padding: 3px;
+            border-radius: var(--r-md);
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+        .user-switch-btn {
+            flex: 1;
+            text-align: center;
+            padding: 6px var(--sp-3);
+            font-size: var(--t-sm);
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            border-radius: calc(var(--r-md) - 2px);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .user-switch-btn.active {
+            background: var(--white);
+            color: var(--app-primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Responsive grid adjustment for forms */
+        .responsive-form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media(min-width: 600px) {
+            .responsive-form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Custom styled checkboxes matching the design language */
+        .item-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--app-accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Scannable crossed out state for completed rows */
+        .item-checked-text {
+            text-decoration: line-through;
+            color: var(--faint);
+        }
+        
+        .profile-title {
+            font-size: var(--t-lg);
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* Mobile layout adaptations for row structure elements */
+        .ri-header-mobile {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+        .ri-left-mobile {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            flex: 1;
+        }
+        .ri-name-mobile {
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            line-height: 1.4;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ultra-clean streamlined layout header pattern -->
+    <header class="header">
+        <div class="container">
+            <div class="header-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div class="header-left" style="display: flex; align-items: center; gap: 8px;">
+                    <a class="header-home" href="../../index.html" title="Hub">⌂</a>
+                    <span class="header-title" style="white-space: nowrap;">Via Alpina Gear-List</span>
+                </div>
+                <div class="header-right" style="display: flex; align-items: center; gap: 6px;">
+                    <span class="header-badge" id="syncStatusBadge" style="font-size: 11px; padding: 4px 8px; white-space: nowrap;"><i class="fa-solid fa-cloud"></i> Syncing...</span>
+                    <button class="header-btn" onclick="fetchDataFromGitHub()" title="Refresh from GitHub" style="padding: 4px 8px;">↻</button>
+                    <button class="header-btn" id="tokenBtn" onclick="promptForGitToken()" title="Set GitHub token" style="padding: 4px 8px;">🔑</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="padding-left: 12px; padding-right: 12px; margin-top: 16px;">
+        
+        <!-- Native User Switching Control Deck Layout Segment -->
+        <div class="user-switcher-deck">
+            <button class="user-switch-btn" id="prof-rishi" onclick="switchUser('rishi')">Rishi</button>
+            <button class="user-switch-btn" id="prof-marion" onclick="switchUser('marion')">Marion</button>
+        </div>
+
+        <!-- Filter pills + Smart Explicit Toggle + Add Item -->
+        <div class="mb-3" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <div class="filter-pill-bar" style="margin-bottom: 0; flex: 1; display: flex; gap: 4px;">
+                <button class="filter-pill active" id="filter-all" onclick="switchFilter('all')">All Items</button>
+                <button class="filter-pill" id="filter-ready" onclick="switchFilter('ready')" ></i> Ready</button>
+                <button class="filter-pill" id="filter-tobuy" onclick="switchFilter('tobuy')" ><i class="fa-solid fa-cart-shopping"></i> To Buy</button>
+            </div>
+            <div class="filter-pill-bar" style="margin-bottom: 0; flex: -10; display: flex; gap: 4px;">
+                <button class="filter-pill" onclick="openAddItemModal()" style="background: var(--app-accent-bright); color: #fff; border-color: var(--app-accent-bright);""><i class="fa-solid fa-plus"></i> Add</button>
+                <button class="filter-pill" id="globalCollapseToggle" onclick="toggleAllCollapse()" title="Toggle Expand/Collapse All" >⊞</button>
+            </div>
+        </div>
+
+        <!-- Container target for JavaScript DOM injection -->
+        <div id="itemsContainer"></div>
+
+    </main>
+
+    <!-- Add Item Modal -->
+    <div id="addItemModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <span class="profile-title" style="font-size: var(--t-base); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-plus" style="color: var(--app-accent-bright);"></i> Add Item
+                </span>
+                <button class="btn btn-secondary" style="padding: 4px 8px; border: none; background: transparent;" onclick="closeAddItemModal()"><i class="fa-solid fa-xmark" style="font-size: var(--t-base);"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="responsive-form-grid">
+                    <div>
+                        <label class="sec-lbl" style="font-size: 10px; margin-bottom: 2px; display: block;">Item Name</label>
+                        <input type="text" id="newItemName" class="input-field" placeholder="e.g., Salomon X Ultra Boots">
+                    </div>
+                    <div>
+                        <label class="sec-lbl" style="font-size: 10px; margin-bottom: 2px; display: block;">Category</label>
+                        <select id="newItemCategory" class="input-field" style="height: 37px; -webkit-appearance: menulist; appearance: menulist;">
+                            <option value="Footwear">Footwear</option>
+                            <option value="Lower Body Clothing">Lower Body Clothing</option>
+                            <option value="Upper Body & Insulation">Upper Body & Insulation</option>
+                            <option value="Head, Hands, Accessories">Head, Hands, Accessories</option>
+                            <option value="Sleep System">Sleep System</option>
+                            <option value="Pack & Hydration">Pack & Hydration</option>
+                            <option value="Navigation & Electronics">Navigation & Electronics</option>
+                            <option value="Health & Hygiene">Health & Hygiene</option>
+                            <option value="Repair & Misc">Repair & Misc</option>
+                            <option value="Documents & Money">Documents & Money</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <label class="sec-lbl" style="font-size: 10px; margin-bottom: 2px; display: block;">Notes or Links</label>
+                    <input type="text" id="newItemNotes" class="input-field" placeholder="Notes or links (https://...)">
+                </div>
+                <div style="margin-top: 16px;">
+                    <button class="btn btn-primary" onclick="addItem()" style="width: 100%; justify-content: center; background: var(--app-accent-bright);"><i class="fa-solid fa-plus"></i> Add to List</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Core repository setup mapped exactly to your file tree structure
+        const GITHUB_CONFIG = {
+            owner: "fatbuoy", 
+            repo: "app-data",       
+            path: "data/via-alpina.json",     
+            branch: "main"
+        };
+
+        // UI Context Core State Tracker Variables - Persistent profile setup
+        let currentUser = localStorage.getItem('via_alpina_profile') || 'rishi';
+        let currentFilter = 'all';
+        let editingItemId = null;
+        let listData = { rishi: [], marion: [] };
+        let currentSyncText = "<i class='fa-solid fa-cloud'></i> Syncing...";
+        let currentSyncError = false;
+
+        // Available application category block definition map
+        const categoriesList = [
+            "Footwear", "Lower Body Clothing", "Upper Body & Insulation", 
+            "Head, Hands, Accessories", "Sleep System", "Pack & Hydration", 
+            "Navigation & Electronics", "Health & Hygiene", "Repair & Misc", "Documents & Money"
+        ];
+
+        // Collapsible configuration track index
+        let collapsedCategories = {};
+
+        // Intelligent default behavior states initialized contextually
+        function initializeSmartCollapse() {
+            const activeItems = listData[currentUser] || [];
+            categoriesList.forEach(cat => {
+                const allCatItems = activeItems.filter(item => (item.category || "Footwear") === cat);
+                if (allCatItems.length > 0) {
+                    const readyCount = allCatItems.filter(i => i.checked).length;
+                    const totalCount = allCatItems.length;
+                    collapsedCategories[cat] = (readyCount === totalCount);
+                } else {
+                    collapsedCategories[cat] = true;
+                }
+            });
+        }
+
+        /* ── Sync — delegates to ../../shared/utils.js ────────────────── */
+        function updateSyncStatus(statusText, isError = false) {
+            currentSyncText = statusText;
+            currentSyncError = isError;
+            renderSyncBadge();
+        }
+
+        function renderSyncBadge() {
+            const badge = document.getElementById('syncStatusBadge');
+            if (!badge) return;
+
+            const activeItems = listData[currentUser] || [];
+            const completed = activeItems.filter(i => i.checked).length;
+
+            if (activeItems.length > 0 && completed === activeItems.length && !currentSyncError && (currentSyncText.includes("Synced") || currentSyncText.includes("Saved") || currentSyncText.includes("Initializing"))) {
+                badge.innerHTML = "✓ All packed";
+                badge.style.background = "#e8f5e9";
+                badge.style.color = "#2e7d32";
+            } else {
+                badge.innerHTML = currentSyncText;
+                badge.style.background = currentSyncError ? "var(--bg-danger)" : "var(--app-primary2)";
+                badge.style.color = currentSyncError ? "var(--c-danger)" : "var(--app-on-primary2)";
+            }
+        }
+
+        async function fetchDataFromGitHub() {
+            const token = localStorage.getItem('gh_pat_token');
+            if (!token) {
+                updateSyncStatus("<i class='fa-solid fa-key'></i> Token Required", true);
+                listData = { rishi: [], marion: [] };
+                initializeSmartCollapse();
+                updateCounter();
+                renderList();
+                return;
+            }
+            updateSyncStatus("<i class='fa-solid fa-spinner fa-spin'></i> Pulling...");
+            const remote = await fetchFromGitHub(GITHUB_CONFIG, '_fetchErrorSink');
+            if (remote && remote.rishi && remote.marion) {
+                listData = remote;
+                updateSyncStatus("<i class='fa-solid fa-cloud-check'></i> Synced");
+            } else {
+                listData = { rishi: [], marion: [] };
+                updateSyncStatus("<i class='fa-solid fa-cloud-arrow-up'></i> Initializing...");
+                syncToGitHub(GITHUB_CONFIG, () => listData, 'syncSpinner');
+            }
+            initializeSmartCollapse();
+            updateCounter();
+            renderList();
+        }
+
+        function triggerStateMutationSave() {
+            updateCounter();
+            updateSyncStatus("<i class='fa-solid fa-spinner fa-spin'></i> Saving...");
+            syncToGitHub(GITHUB_CONFIG, () => listData, 'syncSpinner')
+                .then(() => updateSyncStatus("<i class='fa-solid fa-cloud-check'></i> Saved"))
+                .catch(() => updateSyncStatus("<i class='fa-solid fa-circle-xmark'></i> Save failed", true));
+        }
+
+        /* Core UI Render and Event Handling Mechanisms */
+        function escapeHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, c =>
+                ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])
+            );
+        }
+
+        function updateCounter() {
+            renderSyncBadge();
+        }
+
+        // Context Switcher Core Setup Elements with localStorage integration
+        function switchUser(user) {
+            currentUser = user;
+            localStorage.setItem('via_alpina_profile', user);
+            editingItemId = null;
+            document.getElementById('prof-rishi').classList.toggle('active', user === 'rishi');
+            document.getElementById('prof-marion').classList.toggle('active', user === 'marion');
+            initializeSmartCollapse();
+            updateCounter();
+            renderList();
+        }
+
+        function switchFilter(filter) {
+            currentFilter = filter;
+            document.getElementById('filter-all').classList.toggle('active', filter === 'all');
+            document.getElementById('filter-ready').classList.toggle('active', filter === 'ready');
+            document.getElementById('filter-tobuy').classList.toggle('active', filter === 'tobuy');
+            renderList();
+        }
+
+        // Dropdown Collapsibles
+        function toggleCategoryCollapse(catName) {
+            collapsedCategories[catName] = !collapsedCategories[catName];
+            renderList();
+        }
+
+        function toggleAllCollapse() {
+            const anyExpanded = categoriesList.some(cat => !collapsedCategories[cat]);
+            categoriesList.forEach(cat => { collapsedCategories[cat] = anyExpanded; });
+            renderList();
+        }
+
+        // // UX Control Element Sync
+        function updateCollapseToggleIcon() {
+            const btn = document.getElementById('globalCollapseToggle');
+            if (!btn) return;
+            const anyExpanded = categoriesList.some(cat => !collapsedCategories[cat]);
+            btn.textContent = anyExpanded ? "⊟" : "⊞";
+        }
+
+        // Operational Modals
+        function openAddItemModal() {
+            document.getElementById('addItemModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        function closeAddItemModal() { document.getElementById('addItemModal').style.display = 'none'; document.body.style.overflow = ''; }
+        
+        document.addEventListener("DOMContentLoaded", () => { 
+            // Synchronize the switcher visual state to look accurate immediately before data pull completes
+            document.getElementById('prof-rishi').classList.toggle('active', currentUser === 'rishi');
+            document.getElementById('prof-marion').classList.toggle('active', currentUser === 'marion');
+            setupBackdropDismiss('addItemModal', closeAddItemModal);
+            fetchDataFromGitHub(); 
+        });
+
+        function addItem() {
+            const nameInput = document.getElementById('newItemName');
+            const catSelect = document.getElementById('newItemCategory');
+            const notesInput = document.getElementById('newItemNotes');
+            if (!nameInput.value.trim()) return alert("Please enter an item name.");
+            const newItem = { id: Date.now(), category: catSelect.value, name: nameInput.value.trim(), notes: notesInput.value.trim(), checked: false };
+            if (!listData[currentUser]) listData[currentUser] = [];
+            listData[currentUser].push(newItem);
+            nameInput.value = ""; notesInput.value = "";
+            triggerStateMutationSave(); renderList(); closeAddItemModal();
+        }
+
+        function toggleItemCheck(id) {
+            listData[currentUser] = listData[currentUser].map(i => i.id === id ? { ...i, checked: !i.checked } : i);
+            triggerStateMutationSave(); renderList(); 
+        }
+
+        function startInlineEdit(id, event) { event.stopPropagation(); editingItemId = id; renderList(); }
+        function cancelEdit(event) { event.stopPropagation(); editingItemId = null; renderList(); }
+
+        function saveInlineEdit(id, event) {
+            event.stopPropagation();
+            const editName = document.getElementById(`editName-${id}`).value.trim();
+            const editNotes = document.getElementById(`editNotes-${id}`).value.trim();
+            if (!editName) return alert("Item name cannot be blank.");
+            listData[currentUser] = listData[currentUser].map(i => i.id === id ? { ...i, name: editName, notes: editNotes } : i);
+            editingItemId = null; renderList(); triggerStateMutationSave();
+        }
+
+        function deleteItem(id, event) {
+            event.stopPropagation();
+            if (confirm("Are you sure you want to delete this item?")) {
+                listData[currentUser] = listData[currentUser].filter(i => i.id !== id);
+                if (editingItemId === id) editingItemId = null;
+                renderList(); triggerStateMutationSave();
+            }
+        }
+
+        function renderList() {
+            updateCollapseToggleIcon();
+            const container = document.getElementById('itemsContainer');
+            container.innerHTML = "";
+            const activeItems = listData[currentUser] || [];
+
+            categoriesList.forEach(catName => {
+                const allCatItems = activeItems.filter(item => (item.category || "Footwear") === catName);
+                if (allCatItems.length === 0) return; 
+
+                const readyCount = allCatItems.filter(i => i.checked).length;
+                const totalCount = allCatItems.length;
+                const progressPercent = totalCount > 0 ? (readyCount / totalCount) * 100 : 0;
+
+                const filteredCatItems = allCatItems.filter(item => {
+                    if (currentFilter === 'ready') return item.checked;
+                    if (currentFilter === 'tobuy') return !item.checked;
+                    return true;
+                });
+
+                if (filteredCatItems.length === 0) return;
+                const isCollapsed = !!collapsedCategories[catName];
+                const catSection = document.createElement('div');
+                catSection.className = "category-section";
+
+                catSection.innerHTML = `
+                    <div class="category-header" onclick="toggleCategoryCollapse('${catName}')">
+                        <div class="category-header-top">
+                            <span class="category-title">
+                                <span class="category-icon-width">
+                                    <i class="fa-solid ${isCollapsed ? 'fa-chevron-right' : 'fa-chevron-down'}"></i>
+                                </span> 
+                                ${catName}
+                            </span>
+                            <span class="badge badge-neutral" style="font-size: 11px;">
+                                ${readyCount} / ${totalCount} Ready
+                            </span>
+                        </div>
+                        <div class="category-progress-container">
+                            <div class="category-progress-bar" style="width: ${progressPercent}%;"></div>
+                        </div>
+                    </div>
+                    <div class="category-items-container" style="display: ${isCollapsed ? 'none' : 'block'}; margin-top: 8px; padding-left: 4px;">
+                    </div>
+                `;
+
+                const itemsTarget = catSection.querySelector('.category-items-container');
+
+                filteredCatItems.forEach(item => {
+                    if (item.id === editingItemId) {
+                        const editCard = document.createElement('div');
+                        editCard.className = "card";
+                        editCard.style.marginBottom = "8px";
+                        editCard.innerHTML = `
+                            <div class="sec-lbl" style="color: var(--app-accent-bright); font-size: 11px;">Editing Item Details</div>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <div>
+                                    <label class="sec-lbl" style="font-size: 9px; display:block; margin-bottom:2px;">Item Name</label>
+                                    <input type="text" id="editName-${item.id}" class="input-field" value="${escapeHtml(item.name)}">
+                                </div>
+                                <div style="margin-bottom: var(--sp-2);">
+                                    <label class="sec-lbl" style="font-size: 9px; display:block; margin-bottom:2px;">Notes & Links</label>
+                                    <textarea id="editNotes-${item.id}" class="input-field" style="resize: vertical; min-height: 60px;">${escapeHtml(item.notes || '')}</textarea>
+                                </div>
+                            </div>
+                            <div class="flex-between" style="gap: 8px;">
+                                <button onclick="deleteItem(${item.id}, event)" class="btn btn-danger"><i class="fa-solid fa-trash-can"></i> Delete</button>
+                                <div class="flex gap-2">
+                                    <button onclick="cancelEdit(event)" class="btn btn-secondary"><i class="fa-solid fa-xmark"></i> Cancel</button>
+                                    <button onclick="saveInlineEdit(${item.id}, event)" class="btn btn-primary" style="background: var(--app-accent-bright);"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+                                </div>
+                            </div>
+                        `;
+                        itemsTarget.appendChild(editCard);
+                    } else {
+                        const itemWrap = document.createElement('div');
+                        itemWrap.className = "row-item card";
+                        itemWrap.style.padding = "10px 12px";
+                        itemWrap.style.marginBottom = "6px";
+
+                        itemWrap.innerHTML = `
+                            <div class="ri-header-mobile">
+                                <div class="ri-left-mobile">
+                                    <input type="checkbox" class="item-checkbox" ${item.checked ? 'checked' : ''} onchange="toggleItemCheck(${item.id})">
+                                    <span class="ri-name-mobile ${item.checked ? 'item-checked-text' : ''}" style="font-size: var(--t-base);">
+                                        ${escapeHtml(item.name)}
+                                    </span>
+                                </div>
+                                <button onclick="startInlineEdit(${item.id}, event)" class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px; margin-top: -2px;"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                            </div>
+                            ${item.notes ? `
+                                <div class="db-body" style="margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border2); color: var(--muted); font-size: 13px; word-break: break-word; overflow-wrap: anywhere; line-height: 1.4;">
+                                    ${linkifyText(escapeHtml(item.notes))}
+                                </div>
+                            ` : ''}
+                        `;
+                        itemsTarget.appendChild(itemWrap);
+                    }
+                });
+                container.appendChild(catSection);
+            });
+
+            if (container.children.length === 0) {
+                const missingToken = !localStorage.getItem('gh_pat_token');
+                const infoMessage = missingToken 
+                    ? "Access Denied. Please provide a valid token via the key icon above to load the packing list tracker elements." 
+                    : "No packing tracker items found matching the selected filters.";
+                container.innerHTML = `<div class="notice notice-info"><div class="notice-body">${infoMessage}</div></div>`;
+            }
+        }
+    </script>
+
+    <!-- Shared Sahani Suite utilities (sync, token prompt, linkifyText) -->
+    <script src="../../shared/utils.js"></script>
+    <!-- Hidden sink for fetchFromGitHub error rendering on auth failure -->
+    <div id="_fetchErrorSink" style="display:none"></div>
+    <!-- Required by utils.js tooltip system -->
+    <div id="chartTooltip"></div>
+</body>
+</html>

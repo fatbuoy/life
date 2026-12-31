@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sahani's LifeOS</title>
+
+<link rel="icon" href="images/icons/ubuntu.png" type="image/png">
+<link rel="apple-touch-icon" href="images/icons/ubuntu.png">
+<link rel="stylesheet" href="./shared/base.css">
+<script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  /* App Branding for Base Header & Accents */
+  --app-primary:    #16241d;
+  --app-primary2:   #1f3329;
+  --app-primary3:   #2c473a;
+  --app-accent:     #1f6f5c;
+  --app-on-primary:  #ffffff;
+  --app-on-primary2: #a3c2b2;
+  --app-on-primary3: #759e88;
+
+  /* Pillar Specific Colors */
+  --color-eat:    #a6432f;
+  --color-run:    #d5722d;
+  --color-live:   #1f6f5c;
+  --color-warn:   var(--c-danger, #c0392b);
+
+  --ink-raised:   #1b2b23;
+
+  --font-display: 'Fraunces', Georgia, 'Iowan Old Style', serif;
+  --font-mono:    'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Page Surface Customizations */
+  --bg-radial:    rgba(22, 36, 29, 0.035);
+  --card-shadow: 0 1px 2px rgba(22, 36, 29, 0.05);
+  --card-shadow-hover: 0 10px 22px rgba(22, 36, 29, 0.12);
+}
+
+/* ── DARK THEME OVERRIDES ── */
+[data-theme="dark"] {
+  --app-primary:    #0a120e;
+  --app-primary2:   #14201a;
+  --app-primary3:   #1f3329;
+  --app-accent:     #2da387;
+  --app-on-primary:  #e2e8f0;
+  --app-on-primary2: #94a3b8;
+  --app-on-primary3: #64748b;
+
+  /* Pillar Contrast Adjustments for Dark Mode */
+  --color-eat:    #e0634c;
+  --color-run:    #e0813c;
+  --color-live:   #2da387;
+
+  --ink-raised:   #15221b;
+
+  --bg-radial:    rgba(255, 255, 255, 0.025);
+  --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --card-shadow-hover: 0 10px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* Page Background Pattern */
+body {
+  background-image: repeating-radial-gradient(
+    circle at 90% 0%, 
+    var(--bg-radial) 0px, 
+    var(--bg-radial) 1px, 
+    transparent 1px, 
+    transparent 30px
+  );
+  background-attachment: fixed;
+}
+
+/* ── HUB CARDS ── */
+.hub-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  padding: 16px;
+  border-radius: var(--r-lg);
+  text-decoration: none !important;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.2s ease;
+  box-shadow: var(--card-shadow);
+}
+@media (hover: hover) {
+  .hub-card:hover { transform: translateY(-2px); box-shadow: var(--card-shadow-hover); }
+  .pillar-eat:hover  { border-color: var(--color-eat); }
+  .pillar-run:hover  { border-color: var(--color-run); }
+  .pillar-live:hover { border-color: var(--color-live); }
+}
+.hub-card:active { transform: scale(0.97); }
+
+.hub-card.is-placeholder { cursor: default; }
+.hub-card.is-placeholder:active { transform: none; }
+@media (hover: hover) {
+  .hub-card.is-placeholder:hover { transform: none; box-shadow: var(--card-shadow); border-color: var(--border); }
+}
+
+/* ── LAYOUT BREAKPOINTS ── */
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.full-card { grid-column: 1 / -1; }
+
+@media (min-width: 860px) {
+  .container { max-width: 960px; padding: 0 28px; }
+  .dash-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .hub-body { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 32px; align-items: start; }
+  .hub-pillar-live { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1100px) {
+  .container { max-width: 1200px; padding: 0 40px; }
+  .hub-body { grid-template-columns: repeat(3, 1fr); gap: 0 28px; }
+  .hub-pillar-live { grid-column: auto; }
+}
+
+/* ── PILLAR HEADERS ── */
+.pillar-header {
+  display: flex; align-items: center; gap: 10px;
+  margin: 28px 0 12px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.pillar-badge {
+  width: 30px; height: 30px; flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+}
+.pillar-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+
+/* ── KPI TYPOGRAPHY ── */
+.kpi-lbl { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+.kpi-val { font-family: var(--font-mono); font-size: 23px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+.kpi-sub { font-size: 11px; margin-top: 4px; font-weight: 600; }
+.kpi-warn { font-size: 11px; margin-top: 4px; font-weight: 700; color: var(--color-warn); }
+
+#error-toast { background: var(--bg-danger); color: var(--c-danger); padding: 10px; border-radius: var(--r-md); border: 1px solid var(--border); font-size: 12px; display: none; margin-bottom: 10px; }
+
+/* ── GREETING ── */
+#greeting { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+#todayBadge { font-family: var(--font-mono); }
+
+/* ── HERO CARD ── */
+#heroCard {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px 20px 18px;
+  margin-bottom: 22px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+  display: block;
+  text-decoration: none !important;
+  color: #ffffff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+@media (hover: hover) {
+  #heroCard:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(0,0,0,0.34); }
+}
+#heroCard:active { transform: scale(0.98); }
+.hero-contours {
+  position: absolute; inset: -40%;
+  pointer-events: none;
+  background-image:
+    repeating-radial-gradient(circle at 22% 28%, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 22px),
+    repeating-radial-gradient(circle at 85% 75%, rgba(255,255,255,0.045) 0px, rgba(255,255,255,0.045) 1px, transparent 1px, transparent 34px);
+  animation: contourDrift 70s linear infinite;
+}
+@keyframes contourDrift {
+  from { transform: translate(0, 0) rotate(0deg); }
+  to   { transform: translate(-3%, 2%) rotate(1.2deg); }
+}
+.hero-content { position: relative; z-index: 1; }
+.hero-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.hero-live-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--color-run);
+  animation: pulseDot 2s ease-out infinite;
+}
+@keyframes pulseDot {
+  0%   { box-shadow: 0 0 0 0 rgba(213,114,45,0.55); }
+  70%  { box-shadow: 0 0 0 9px rgba(213,114,45,0); }
+  100% { box-shadow: 0 0 0 0 rgba(213,114,45,0); }
+}
+.hero-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: rgba(238,241,244,0.65); text-transform: uppercase; }
+.hero-title { font-family: var(--font-display); font-size: clamp(20px, 4vw, 24px); font-weight: 600; color: #fff; line-height: 1.15; }
+.hero-daycount { font-family: var(--font-mono); font-size: 11.5px; color: rgba(238,241,244,0.7); margin-top: 4px; letter-spacing: 0.02em; }
+.hero-agenda { margin-top: 14px; }
+.hero-agenda-empty { font-size: 12.5px; color: rgba(238,241,244,0.65); padding-top: 4px; }
+.agenda-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.1); }
+.agenda-row:first-child { border-top: none; padding-top: 2px; }
+.agenda-time { font-family: var(--font-mono); font-size: 11.5px; color: rgba(238,241,244,0.55); min-width: 42px; padding-top: 1px; flex-shrink: 0; }
+.agenda-icon { color: var(--white); opacity: 0.9; flex-shrink: 0; font-size: 16px; padding-top: 1px; }
+.agenda-body { min-width: 0; }
+.agenda-label { font-weight: 600; font-size: 13.5px; color: #fff; }
+.agenda-detail { font-size: 11.5px; color: rgba(238,241,244,0.62); margin-top: 1px; }
+
+/* ── HORIZON RAG DOT ── */
+#horizon-rag-dot { width: 10px; height: 10px; border-radius: 50%; background: #999; flex-shrink: 0; }
+
+/* ── UPCOMING TRIPS LIST ── */
+.trip-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  text-decoration: none !important; color: inherit;
+  margin: 0 -6px; padding: 6px; border-radius: 6px;
+  transition: background 0.15s ease;
+}
+.trip-row + .trip-row { border-top: 1px solid var(--border); margin-top: 2px; }
+@media (hover: hover) {
+  .trip-row:hover { background: var(--surface); }
+}
+.trip-row:active { background: var(--surface); }
+.trip-row-dest { font-weight: 700; font-size: 14px; color: var(--text); }
+.trip-row-dates { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+.trip-row-days { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--color-live); white-space: nowrap; }
+
+/* ── PAGE-LOAD STAGGER ── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+#heroCard, .hub-pillar-eat, .hub-pillar-run, .hub-pillar-live { animation: fadeUp 0.5s ease both; }
+.hub-pillar-run  { animation-delay: 0.06s; }
+.hub-pillar-live { animation-delay: 0.12s; }
+
+@media (prefers-reduced-motion: reduce) {
+  #heroCard, .hub-pillar-eat, .hub-pillar-run, .hub-pillar-live, .hero-contours, .hero-live-dot {
+    animation: none !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container" style="padding-top:0; padding-bottom:0;">
+    <div class="header-row">
+      <div class="header-left"><span class="header-title">FatBoy's LifeOS</span></div>
+      <div class="header-right">
+        <button onclick="promptForGitToken()" class="icon-btn" title="GitHub token">🔑</button>
+        <button class="icon-btn" id="privacyToggle" onclick="togglePrivacy()" title="Toggle privacy mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Toggle dark mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <span class="header-badge" id="todayBadge">--</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div id="error-toast">⚠️ Some data could not be loaded. Showing latest available.</div>
+
+  <header style="margin-top: 8px; margin-bottom: 20px;">
+    <h1 id="greeting" style="font-size: clamp(22px,5vw,32px); margin: 0;">--</h1>
+    <p id="greetingDate" style="color: var(--muted); font-size: 13px; margin-top: 4px;"></p>
+  </header>
+
+  <!-- HERO CARD -->
+  <a id="heroCard" href="#" style="display:none;">
+    <div class="hero-contours" aria-hidden="true"></div>
+    <div class="hero-content">
+      <div class="hero-top">
+        <span class="hero-live-dot"></span>
+        <span class="hero-eyebrow">On the road · live</span>
+      </div>
+      <div class="hero-title" id="hero-title">--</div>
+      <div class="hero-daycount" id="hero-daycount">--</div>
+      <div class="hero-agenda" id="hero-agenda"></div>
+    </div>
+  </a>
+
+  <div class="hub-body">
+
+    <!-- PILLAR 1: EAT -->
+    <div class="hub-pillar-eat">
+      <div class="pillar-header">
+        <span class="pillar-badge" style="color: var(--color-eat);"><span class="iconify" data-icon="mdi:fire"></span></span>
+        <span class="pillar-title">Eat • Fuel</span>
+      </div>
+      <div class="dash-grid">
+        <a href="./apps/01-calorie-planner/calorie-planner.html" class="hub-card pillar-eat">
+          <div class="kpi-lbl">Today's Target</div>
+          <div class="kpi-val" id="kcal-val">----</div>
+          <div class="kpi-sub" style="color: var(--color-eat)" id="kcal-label">LOCKED</div>
+        </a>
+        <div class="hub-card pillar-eat is-placeholder">
+          <div class="kpi-lbl">Today's Menu</div>
+          <div class="kpi-val" style="font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--muted);">Coming soon</div>
+          <div class="kpi-sub" style="color: var(--muted)">Recipe planner in progress</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PILLAR 2: RUN -->
+    <div class="hub-pillar-run">
+      <div class="pillar-header">
+        <span class="pillar-badge" style="color: var(--color-run);"><span class="iconify" data-icon="mdi:run-fast"></span></span>
+        <span class="pillar-title">Run • Training</span>
+      </div>
+      <div class="dash-grid">
+        <a href="./apps/05-training-planner/training-planner.html" class="hub-card full-card pillar-run" style="border-left: 4px solid var(--color-run)">
+          <div class="kpi-lbl" id="run-phase">Current Phase</div>
+          <div class="kpi-val" id="today-session" style="font-size: 17px;">Rest Day</div>
+          <div class="kpi-sub" id="run-notes" style="font-weight: 400; color: var(--muted)">No notes recorded</div>
+          <div class="kpi-sub" id="trip-activity-line" style="display:none; margin-top:6px; padding-top:6px; border-top:1px dashed var(--border); color: var(--color-run); font-weight:600;"></div>
+        </a>
+        <div class="hub-card pillar-run">
+          <div class="kpi-lbl">Race Goal</div>
+          <div class="kpi-val" id="race-days">0</div>
+          <div class="kpi-sub" style="color: var(--color-run)">DAYS TO GO</div>
+        </div>
+        <div class="hub-card pillar-run">
+          <div class="kpi-lbl">This Week</div>
+          <div class="kpi-val" id="week-vol-planned" style="font-size: 18px;">0.0</div>
+          <div class="kpi-sub" style="color: var(--muted)">PLANNED KM</div>
+          <div class="kpi-sub" id="week-vol-actual" style="margin-top:4px; color: var(--color-run)">Actual: not logged yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PILLAR 3: LIVE -->
+    <div class="hub-pillar-live">
+      <div class="pillar-header">
+        <span class="pillar-badge" style="color: var(--color-live);"><span class="iconify" data-icon="mdi:currency-chf"></span></span>
+        <span class="pillar-title">Live • Logistics</span>
+      </div>
+      <div class="dash-grid">
+        <a href="./apps/03-budget-tracker/budget-tracker.html" class="hub-card pillar-live">
+          <div class="kpi-lbl">YTD Spend</div>
+          <div class="kpi-val" id="spend-val" style="font-size: 18px;">CHF --</div>
+          <div class="kpi-sub" id="spend-budget-sub" style="color: var(--color-live)">vs budget --</div>
+          <div class="kpi-warn" id="spend-stale-flag" style="display:none;">⚠ --</div>
+        </a>
+        <a href="./apps/04-travel-planner/travel-planner.html" id="next-trip-card" class="hub-card pillar-live">
+          <div class="kpi-lbl" id="live-trip-label">Next Trip</div>
+          <div class="kpi-val" id="next-trip" style="font-size: 17px;">---</div>
+          <div class="kpi-sub" id="trip-days" style="color: var(--muted)">---</div>
+        </a>
+        <div class="hub-card full-card pillar-live" id="upcoming-trips-card" style="display:none;">
+          <div class="kpi-lbl">Upcoming</div>
+          <div id="upcoming-trips-list" style="margin-top:6px;"></div>
+        </div>
+        <div class="hub-card full-card pillar-live" id="horizon-card" style="display:none;">
+          <div class="kpi-lbl">Wealth Runway</div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:2px;">
+            <span id="horizon-rag-dot"></span>
+            <div class="kpi-val" id="horizon-runway" style="font-size:17px;">--</div>
+          </div>
+          <div class="kpi-sub" id="horizon-liquidity-label" style="color:var(--muted)">--</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="shared/utils.js"></script>
+<script>
+const now = new Date();
+const todayStr = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+].join('-');
+
+const curYear = now.getFullYear();
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let allData = {};
+
+const DATA_CONFIGS = {
+    recipes:  { owner: 'fatbuoy', repo: 'app-data', path: 'data/recipes.json',  branch: 'main' },
+    calories: { owner: 'fatbuoy', repo: 'app-data', path: 'data/calories.json', branch: 'main' },
+    training: { owner: 'fatbuoy', repo: 'app-data', path: 'data/training.json', branch: 'main' },
+    budget:   { owner: 'fatbuoy', repo: 'app-data', path: 'data/budget.json',   branch: 'main' },
+    travel:   { owner: 'fatbuoy', repo: 'app-data', path: 'data/travel.json',   branch: 'main' },
+    horizon:  { owner: 'fatbuoy', repo: 'app-data', path: 'data/horizon-summary.json', branch: 'main' },
+};
+
+function getActiveTrip(trips) {
+    return (trips || []).find(t => t.startDate <= todayStr && t.endDate >= todayStr) || null;
+}
+
+function isHikingStage(it) {
+    return it.type === 'activity' && parseFloat(it.distance_km) > 0;
+}
+
+function getTodayStage(trip) {
+    const items = trip?.itinerary || [];
+    return items.find(s => s.date === todayStr && isHikingStage(s)) || null;
+}
+
+function disciplineIcon(subtype) {
+    const map = { hike: 'mdi:hiking', bike: 'mdi:bike', run: 'mdi:run-fast', ski: 'mdi:ski', kayak: 'mdi:kayaking' };
+    return map[subtype] || 'mdi:map-marker-path';
+}
+
+function getTodayAgenda(trip) {
+    const items = trip?.itinerary || [];
+    return items
+        .filter(it => it.date === todayStr)
+        .map(it => ({ time: it.time || '00:00', raw: it }))
+        .sort((a, b) => a.time.localeCompare(b.time));
+}
+
+function transitDetail(it) {
+    if (Array.isArray(it.legs) && it.legs.length) {
+        const first = it.legs[0], last = it.legs[it.legs.length - 1];
+        const route = `${first.from} → ${last.to}`;
+        return it.legs.length > 1 ? `${route} (${it.legs.length} legs)` : route;
+    }
+    return it.location || '';
+}
+
+function describeAgendaItem(it) {
+    const detailParts = [];
+    let icon, label;
+
+    if (isHikingStage(it)) {
+        const km = parseFloat(it.distance_km) || 0;
+        const asc = parseFloat(it.ascent_m) || 0;
+        const desc = parseFloat(it.descent_m) || 0;
+        const discipline = it.activitySubtype || 'hike';
+        icon = disciplineIcon(discipline);
+        label = (it.stage_number && it.stage_number !== 'Rest') ? `Stage ${it.stage_number}: ${it.title}` : (it.title || discipline);
+        const bits = [];
+        if (km) bits.push(`${km}km`);
+        if (asc) bits.push(`+${asc}m`);
+        if (desc) bits.push(`-${desc}m`);
+        if (bits.length) detailParts.push(bits.join(' / '));
+    } else if (it.type === 'transit') {
+        icon = 'mdi:transit-connection-variant';
+        label = it.title || 'Transit';
+        const td = transitDetail(it);
+        if (td) detailParts.push(td);
+    } else if (it.type === 'activity') {
+        icon = 'mdi:map-marker';
+        label = it.title || 'Activity';
+        if (it.notes) detailParts.push(String(it.notes).split('\n')[0]);
+    } else if (it.type === 'sightseeing') {
+        icon = 'mdi:image-filter-hdr';
+        label = it.title || 'Sightseeing';
+        if (it.location) detailParts.push(it.location);
+    } else if (it.type === 'accommodation') {
+        icon = 'mdi:bed';
+        label = it.title || it.name || 'Accommodation';
+        if (it.details?.address) detailParts.push(it.details.address);
+        else if (it.location) detailParts.push(it.location);
+    } else {
+        icon = 'mdi:map-marker';
+        label = it.title || it.name || 'Planned';
+        if (it.location) detailParts.push(it.location);
+    }
+
+    if (it.status && !['booked', 'confirmed'].includes(String(it.status).toLowerCase())) {
+        detailParts.push(it.status);
+    }
+
+    return { icon, label, detail: detailParts.join(' · ') };
+}
+
+async function init() {
+    document.getElementById('todayBadge').textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toUpperCase();
+    document.getElementById('greetingDate').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    const hour = now.getHours();
+    document.getElementById('greeting').textContent = hour < 12 ? 'Good Morning' : hour < 18 ? 'Good Afternoon' : 'Good Evening';
+
+    const keys = ['recipes', 'calories', 'training', 'budget', 'travel', 'horizon'];
+    const results = await Promise.all(
+        keys.map(key => fetchFromGitHub(DATA_CONFIGS[key], '__no_such_el__'))
+    );
+    keys.forEach((key, i) => { allData[key] = results[i]; });
+
+    render();
+}
+
+function render() {
+    if (allData.calories) {
+        const phase = (allData.calories.phases || [])
+            .find(p => todayStr >= p.start_date && todayStr <= p.end_date);
+        document.getElementById('kcal-val').textContent = phase ? Math.round(phase.avg_kcal) : '---';
+        document.getElementById('kcal-label').textContent = phase ? 'PHASE TARGET' : 'NO ACTIVE PHASE';
+    }
+
+    const activeTrip = getActiveTrip(allData.travel?.trips);
+    const todayStage = activeTrip ? getTodayStage(activeTrip) : null;
+
+    if (allData.training) {
+        const todayStr10 = todayStr;
+        const races = allData.training.races || [];
+        const activeRace = races.find(r => r.date >= todayStr10) || races[races.length - 1];
+
+        if (activeRace) {
+            const diff = Math.ceil((new Date(activeRace.date) - now) / 86400000);
+            document.getElementById('race-days').textContent = diff;
+
+            const currentWeek = activeRace.weeks.find(w => {
+                const s = new Date(w.weekStart + 'T00:00:00');
+                const e = new Date(s.getTime() + 7 * 86400000);
+                return now >= s && now < e;
+            });
+
+            if (currentWeek) {
+                document.getElementById('run-phase').textContent = currentWeek.phase.toUpperCase();
+                const sess = currentWeek.sessions.find(s => s.date === todayStr10);
+                if (sess) {
+                    document.getElementById('today-session').textContent =
+                        sess.type === 'rest' ? 'Rest Day' : `${sess.plannedKm}km ${sess.type.toUpperCase()}`;
+                    document.getElementById('run-notes').textContent = sess.notes || 'No notes';
+                }
+                const plannedTotal = currentWeek.sessions.reduce((acc, s) => acc + (s.plannedKm || 0), 0);
+                const actualTotal  = currentWeek.sessions.reduce((acc, s) => acc + (s.actualKm  || 0), 0);
+                document.getElementById('week-vol-planned').textContent = plannedTotal.toFixed(1);
+                document.getElementById('week-vol-actual').textContent = actualTotal > 0
+                    ? `Actual: ${actualTotal.toFixed(1)} km`
+                    : 'Actual: not logged yet';
+            }
+        }
+    }
+
+    const activityLine = document.getElementById('trip-activity-line');
+    if (todayStage) {
+        const km = parseFloat(todayStage.distance_km) || 0;
+        const asc = parseFloat(todayStage.ascent_m) || 0;
+        const discipline = (todayStage.activitySubtype || 'hike').toUpperCase();
+        activityLine.textContent = `🏔️ ${discipline}: ${todayStage.title} — ${km}km / +${asc}m`;
+        activityLine.style.display = 'block';
+    } else {
+        activityLine.style.display = 'none';
+    }
+
+    if (allData.budget) {
+        const elapsedMonths = MONTHS.slice(0, now.getMonth());
+        const yearRows = allData.budget.data.filter(d => d.year === curYear);
+        const actualsByMonth = {};
+        const budgetByMonth  = {};
+        yearRows.forEach(d => {
+            const bucket = d.source === 'Actuals' ? actualsByMonth : (d.source === 'Budget' ? budgetByMonth : null);
+            if (bucket) bucket[d.month] = (bucket[d.month] || 0) + d.amount;
+        });
+
+        const missingMonths = elapsedMonths.filter(m => !(m in actualsByMonth));
+        const ytdActual = elapsedMonths.reduce((s, m) => s + (actualsByMonth[m] || 0), 0);
+        const ytdBudget = elapsedMonths.reduce((s, m) => s + (budgetByMonth[m]  || 0), 0);
+
+        document.getElementById('spend-val').textContent = `CHF ${Math.round(ytdActual).toLocaleString()}`;
+
+        const subEl = document.getElementById('spend-budget-sub');
+        if (elapsedMonths.length === 0) {
+            subEl.textContent = 'No complete months yet';
+        } else {
+            const diff = ytdActual - ytdBudget;
+            const diffLabel = diff <= 0
+                ? `CHF ${Math.round(-diff).toLocaleString()} under budget`
+                : `CHF ${Math.round(diff).toLocaleString()} over budget`;
+            subEl.textContent = `${diffLabel} (Jan–${elapsedMonths[elapsedMonths.length - 1]})`;
+        }
+
+        const staleEl = document.getElementById('spend-stale-flag');
+        if (missingMonths.length) {
+            staleEl.textContent = `⚠ No actuals logged for ${missingMonths.join(', ')}`;
+            staleEl.style.display = 'block';
+        } else {
+            staleEl.style.display = 'none';
+        }
+    }
+
+    const liveLabel = document.getElementById('live-trip-label');
+    const nextTripCard = document.getElementById('next-trip-card');
+    if (activeTrip) {
+        liveLabel.textContent = 'On Trip';
+        document.getElementById('next-trip').textContent = activeTrip.title.split(',')[0];
+        const daysLeft = Math.ceil((new Date(activeTrip.endDate) - now) / 86400000);
+        document.getElementById('trip-days').textContent = `${daysLeft} DAYS LEFT`;
+        nextTripCard.href = `./apps/04-travel-planner/travel-planner.html?trip=${encodeURIComponent(activeTrip.id)}`;
+    } else if (allData.travel) {
+        liveLabel.textContent = 'Next Trip';
+        const upcoming = allData.travel.trips
+            .filter(t => t.startDate >= todayStr)
+            .sort((a,b) => new Date(a.startDate) - new Date(b.startDate));
+        if (upcoming[0]) {
+            document.getElementById('next-trip').textContent = upcoming[0].title.split(',')[0];
+            const d = Math.ceil((new Date(upcoming[0].startDate) - now) / 86400000);
+            document.getElementById('trip-days').textContent = `T-MINUS ${d} DAYS`;
+            nextTripCard.href = `./apps/04-travel-planner/travel-planner.html?trip=${encodeURIComponent(upcoming[0].id)}`;
+        } else {
+            nextTripCard.href = './apps/04-travel-planner/travel-planner.html';
+        }
+    }
+
+    if (allData.travel) {
+        renderUpcomingTripsList(allData.travel.trips);
+    }
+
+    const hero = document.getElementById('heroCard');
+    if (activeTrip) {
+        hero.href = `./apps/04-travel-planner/travel-planner.html?trip=${encodeURIComponent(activeTrip.id)}`;
+        document.getElementById('hero-title').textContent = activeTrip.title;
+
+        const start = new Date(activeTrip.startDate + 'T00:00:00');
+        const end   = new Date(activeTrip.endDate   + 'T00:00:00');
+        const today = new Date(todayStr + 'T00:00:00');
+        const totalDays = Math.round((end - start) / 86400000) + 1;
+        const dayNum     = Math.round((today - start) / 86400000) + 1;
+        document.getElementById('hero-daycount').textContent = `DAY ${dayNum} OF ${totalDays}`;
+
+        const agenda = getTodayAgenda(activeTrip);
+        const agendaEl = document.getElementById('hero-agenda');
+        if (agenda.length) {
+            agendaEl.innerHTML = agenda.map(({ time, raw }) => {
+                const { icon, label, detail } = describeAgendaItem(raw);
+                return `
+                  <div class="agenda-row">
+                    <div class="agenda-time">${time}</div>
+                    <span class="iconify agenda-icon" data-icon="${icon}"></span>
+                    <div class="agenda-body">
+                      <div class="agenda-label">${label}</div>
+                      ${detail ? `<div class="agenda-detail">${detail}</div>` : ''}
+                    </div>
+                  </div>`;
+            }).join('');
+        } else {
+            agendaEl.innerHTML = `<div class="hero-agenda-empty">No scheduled activities today — free day.</div>`;
+        }
+
+        hero.style.display = 'block';
+    } else {
+        hero.style.display = 'none';
+    }
+
+    const hCard = document.getElementById('horizon-card');
+    if (allData.horizon) {
+        const ragColors = { green: '#2e7d32', amber: '#e0a020', red: '#c0392b' };
+        document.getElementById('horizon-rag-dot').style.background = ragColors[allData.horizon.liquidity?.rag] || '#999';
+        document.getElementById('horizon-runway').textContent = allData.horizon.runway?.label || '--';
+        document.getElementById('horizon-liquidity-label').textContent = allData.horizon.liquidity?.label || '';
+        hCard.style.display = 'flex';
+    }
+}
+
+function renderUpcomingTripsList(trips) {
+    const card = document.getElementById('upcoming-trips-card');
+    const list = document.getElementById('upcoming-trips-list');
+
+    const upcoming = (trips || [])
+        .filter(t => t.startDate >= todayStr)
+        .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
+        .slice(0, 3);
+
+    if (!upcoming.length) {
+        card.style.display = 'none';
+        return;
+    }
+
+    list.innerHTML = upcoming.map(t => {
+        const d = Math.ceil((new Date(t.startDate) - now) / 86400000);
+        const startFmt = new Date(t.startDate + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        const endFmt   = new Date(t.endDate   + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        return `
+          <a class="trip-row" href="./apps/04-travel-planner/travel-planner.html?trip=${encodeURIComponent(t.id)}">
+            <div>
+              <div class="trip-row-dest">${t.title}</div>
+              <div class="trip-row-dates">${startFmt} – ${endFmt}</div>
+            </div>
+            <div class="trip-row-days">T-${d}d</div>
+          </a>`;
+    }).join('');
+
+    card.style.display = 'block';
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sahani Wanderer</title>
+<link rel="icon" type="image/svg+xml" href="../../images/icons/wanderer_2.png">
+<link rel="apple-touch-icon" href="../../images/icons/wanderer_2.png">
+<link rel="stylesheet" href="../../shared/base.css">
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<style>
+:root {
+  --app-primary:    #1a1050;
+  --app-primary2:   #2a1a80;
+  --app-accent:     #007aff; /* Apple System Blue */
+  --app-destructive: #ff3b30; /* Apple System Red */
+  --app-on-primary2:   #b8b0f0;
+  
+  /* High-Contrast Crisp Colors */
+  --c-visitors:    #10b981;
+  --c-family:      #8b5cf6;
+  --c-active:      #ff781f;
+  --c-leisure:     #06b6d4;
+  --c-work:        #64748b;
+  --c-race:        #e11d48;
+  --c-hibernation: #9d174d;
+}
+
+body { 
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #f2f2f7; /* iOS Standard System Background */
+  color: #1c1c1e; 
+  font-size: 14px; 
+  margin: 0;
+  box-sizing: border-box;
+}
+
+* { box-sizing: border-box; }
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ── YEAR SELECTOR ── */
+.year-ctrl { display: flex; align-items: center; gap: 0; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); border-radius: 40px; overflow: hidden; }
+.year-ctrl span { font-size: 12px; font-weight: 700; color: #fff; padding: 0 8px; min-width: 38px; text-align: center; line-height: 1; }
+.year-btn { background: none; border: none; color: var(--app-on-primary2); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; transition: background .15s, color .15s; -webkit-tap-highlight-color: transparent; flex-shrink: 0; padding: 0; }
+.year-btn:hover { background: rgba(255,255,255,.12); color: #fff }
+.year-btn iconify-icon { display: block; }
+
+/* ── SECTIONS & HEADERS ── */
+.section-headline { font-size: 13px; font-weight: 600; text-transform: uppercase; color: #6c6c70; letter-spacing: 0.3px; margin: 10px 0 8px 4px; }
+
+/* ── COMPACT UPCOMING STRIP ── */
+.upcoming-strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 4px 12px; margin-bottom: 10px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.upcoming-strip::-webkit-scrollbar { display: none; }
+.upcoming-card { flex-shrink: 0; scroll-snap-align: start; width: 145px; background: white; border-radius: 12px; padding: 10px; cursor: pointer; border-top: 4px solid var(--app-primary); box-shadow: 0 4px 12px rgba(0,0,0,0.04); border-left: 1px solid rgba(0,0,0,0.02); border-right: 1px solid rgba(0,0,0,0.02); border-bottom: 1px solid rgba(0,0,0,0.02); transition: transform 0.15s ease; }
+.upcoming-card:active { transform: scale(0.97); }
+.uc-days { font-size: 20px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; }
+.uc-days-lbl { font-size: 8px; color: #8e8e93; text-transform: uppercase; font-weight: 700; letter-spacing: 0.3px; margin-top: 2px; }
+.uc-dest { font-size: 12px; font-weight: 700; color: #1c1c1e; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uc-dates { font-size: 10px; color: #8e8e93; font-weight: 500; margin-top: 1px; }
+.uc-type { font-size: 8px; font-weight: 700; text-transform: uppercase; margin-top: 6px; display: inline-block; padding: 1px 4px; border-radius: 4px; background: #f2f2f7; }
+
+/* ── APPLE CONTINUOUS HIGHLIGHT CALENDAR ── */
+.cal-year-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 4px; }
+@media(min-width:768px){ .cal-year-grid { grid-template-columns: repeat(4, 1fr); } }
+@media(min-width:1024px){ .cal-year-grid { grid-template-columns: repeat(6, 1fr); gap: 14px; } }
+
+.cal-month { background: white; border-radius: 14px; padding: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.01); min-width: 0; overflow: hidden; }
+.cal-month-hdr { color: #1c1c1e; background: none; padding: 0 0 8px 2px; font-size: 13px; font-weight: 700; text-align: left; letter-spacing: -0.2px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px 0; text-align: center; }
+
+.cal-day { position: relative; padding: 2px 0; font-size: 11px; font-weight: 500; color: #1c1c1e; -webkit-tap-highlight-color: transparent; }
+.cal-day-blank { height: 24px; }
+
+.cal-day.is-middle { background-color: var(--trip-bg); }
+.cal-day.is-start { background: linear-gradient(to right, transparent 50%, var(--trip-bg) 50%); }
+.cal-day.is-end { background: linear-gradient(to right, var(--trip-bg) 50%, transparent 50%); }
+.cal-day.is-single { background: transparent; }
+
+.day-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; position: relative; z-index: 2; }
+.cal-day.is-start .day-num, 
+.cal-day.is-end .day-num, 
+.cal-day.is-single .day-num { background-color: var(--trip-color) !important; color: white !important; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+.cal-day.is-middle .day-num { color: #1c1c1e; font-weight: 600; }
+
+/* ── NAVIGATION ── */
+.app-nav { background: var(--app-primary); display: flex; align-items: center; padding: 0 16px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,.08); }
+.header { margin-bottom: 0; }
+.nav-pills { display: flex; gap: 2px; background: rgba(255,255,255,.08); border-radius: 8px; padding: 3px; margin: 8px 0; width: 100%; max-width: 420px; }
+.nav-pills button { cursor: pointer; }
+.nav-pill { flex: 1; background: none; border: none; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; border-radius: 6px; color: rgba(255,255,255,.5); font-size: 12px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nav-pill.active { background: rgba(255,255,255,.15); color: #fff; }
+.nav-pill iconify-icon { font-size: 14px; }
+.tab-panel { display: none; padding-top: 12px; }
+.tab-panel.active { display: block; }
+
+/* ── ACTION BAR ── */
+.ios-action-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; background: transparent; padding: 0 4px; }
+.ios-btn-primary { flex-grow: 1; background: var(--app-accent); color: white; border: none; padding: 11px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 6px rgba(0,122,255,0.2); }
+.ios-btn-primary:active { opacity: 0.85; }
+.ios-btn-primary iconify-icon { font-size: 16px; }
+.ios-btn-icon { background: #ffffff; color: var(--app-accent); border: 1px solid #e5e5ea; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.02); padding: 0; }
+.ios-btn-icon:active { background: #e5e5ea; }
+.ios-btn-icon iconify-icon { font-size: 22px; color: var(--app-accent); display: block; }
+
+/* ── MOBILE TRIP LIST ── */
+.trip-list-wrap { display: flex; flex-direction: column; gap: 8px; padding: 0 4px; }
+.mobile-trip-row { display: flex; align-items: center; gap: 14px; padding: 14px; background: white; border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+.mobile-trip-row:hover { background: #fafafa; }
+.mtr-icon { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.mtr-icon iconify-icon { display: block; font-size: 20px; }
+.mtr-info { flex-grow: 1; }
+.mtr-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+.mtr-date { font-size: 11px; color: #8e8e93; font-weight: 500; }
+
+/* ── STATUS PILLS ── */
+.status-badge { font-size: 10px; padding: 4px 10px; border-radius: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; display: inline-block; }
+.status-booked, .status-planned, .status-confirmed { background: #e2fbe8; color: #15803d; }
+.status-not-booked, .status-unplanned, .status-tbc { background: #ffebeb; color: #b91c1c; }
+.status-planning { background: #fff7ed; color: #c2410c; }
+.status-completed, .status-no-booking-required { background: #f2f2f7; color: #636366; }
+
+/* ── APPLE MODAL ARCHITECTURE ──
+   The overlay/sheet/nav-bar/group/row/switch system now lives in
+   ../../shared/base.css §22 (ios-*) so other Sahani Suite apps can
+   reuse the same add/edit sheet markup. Only the page-specific hero
+   banner and trip-notes widget stay here. */
+.ios-hero-banner { padding: 16px; color: white; display: flex; flex-direction: column; justify-content: flex-end; flex-shrink: 0; }
+
+.ios-trip-notes-widget { background: #ffffff; margin: 12px 16px 2px 16px; padding: 12px; border-radius: 10px; border-left: 4px solid #ffcc00; box-shadow: 0 1px 2px rgba(0,0,0,0.04); display: flex; gap: 10px; align-items: flex-start; }
+.ios-trip-notes-text { font-size: 13px; color: #3a3a3c; font-style: italic; line-height: 1.4; white-space: pre-wrap; }
+
+/* ── FOUR-TAB STICKY BOTTOM NAVIGATION BAR ── */
+.ios-bottom-nav { display: flex; background: #ffffff; border-top: 1px solid #c6c6c8; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); flex-shrink: 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.02); }
+.ios-tab-btn { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8e8e93; font-size: 10px; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.15s ease; }
+.ios-tab-btn iconify-icon { font-size: 22px; display: block; }
+.ios-tab-btn.active { color: var(--app-accent); font-weight: 600; }
+
+/* ── ios-sheet-body / ios-group* / ios-row* / ios-label / ios-input /
+   ios-select / ios-textarea / ios-switch / ios-slider now live in
+   ../../shared/base.css §22 ── */
+
+/* ── ITINERARY CARDS ── */
+.ios-item-card { background: #ffffff; border-radius: 12px; margin-bottom: 10px; overflow: hidden; border: 1px solid #e5e5ea; }
+.ios-item-summary { padding: 14px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; user-select: none; }
+.ios-item-icon { width: 36px; height: 36px; border-radius: 50%; background: #f2f2f7; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ios-item-icon iconify-icon { font-size: 18px; }
+.ios-item-details { padding: 14px; background: #fafafa; border-top: 1px solid #e5e5ea; font-size: 13px; color: #3a3a3c; }
+
+/* ── QUICK ACTION ADD GRID ── */
+.add-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+.add-tile { background: white; border: 1px solid #e5e5ea; border-radius: 12px; padding: 20px 14px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; -webkit-tap-highlight-color: transparent; }
+.add-tile:active { background: #e5e5ea; }
+.add-tile-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.add-tile-icon iconify-icon { font-size: 22px; }
+
+.yellow-notes { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px; font-style: italic; color: #92400e; margin-top: 8px; white-space: pre-wrap; line-height: 1.4; }
+.editor-container { max-width: 600px; margin: 0 auto; width:100%; }
+
+.sync-indicator { font-size: 11px; color: rgba(255,255,255,0.6); margin-right: auto; padding-left: 8px; font-weight: 500; display: none; }
+
+/* ── VIA ALPINA BESPOKE MODAL ── */
+.trek-hero { background: linear-gradient(160deg, #0f4c2a 0%, #1a1050 100%); padding: 16px; flex-shrink: 0; }
+.trek-hero-eyebrow { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.6); }
+.trek-hero-title { font-size: 20px; font-weight: 800; color: #fff; margin: 3px 0 2px; letter-spacing: -0.4px; }
+.trek-hero-sub { font-size: 12px; color: rgba(255,255,255,0.75); }
+
+.trek-hero { transition: padding .2s ease; }
+.trek-hero-collapsed-label { display: none; font-size: 15px; font-weight: 700; color: #fff; }
+.trek-hero.trek-hero-collapsed { padding: 10px 16px; }
+.trek-hero.trek-hero-collapsed .trek-hero-eyebrow,
+.trek-hero.trek-hero-collapsed .trek-hero-title,
+.trek-hero.trek-hero-collapsed .trek-hero-sub,
+.trek-hero.trek-hero-collapsed .trek-stats-bar,
+.trek-hero.trek-hero-collapsed .trek-packing-row { display: none; }
+.trek-hero.trek-hero-collapsed .trek-hero-collapsed-label { display: block; }
+
+.trek-stats-bar { display: flex; gap: 0; background: rgba(255,255,255,0.08); border-radius: 10px; margin-top: 14px; overflow: hidden; }
+.trek-stat { flex: 1; padding: 10px 8px; text-align: center; border-right: 1px solid rgba(255,255,255,0.1); }
+.trek-stat:last-child { border-right: none; }
+.trek-stat-val { font-size: 16px; font-weight: 800; color: #fff; line-height: 1; }
+.trek-stat-lbl { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: rgba(255,255,255,0.55); margin-top: 3px; }
+
+
+
+.trek-filter-bar { display: flex; gap: 6px; padding: 10px 14px 6px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none; background: #f2f2f7; }
+.trek-filter-bar::-webkit-scrollbar { display: none; }
+.trek-filter-pill { flex-shrink: 0; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px; border: 1.5px solid #e5e5ea; background: #fff; color: #636366; cursor: pointer; white-space: nowrap; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+.trek-filter-pill.active { background: #0f4c2a; color: #fff; border-color: #0f4c2a; }
+
+.trek-stage-list { padding: 8px 14px 30px; }
+.trek-stage-card { background: #fff; border-radius: 12px; margin-bottom: 8px; overflow: hidden; border: 1px solid #e5e5ea; }
+.trek-stage-summary { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.trek-stage-badge { flex-shrink: 0; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+.trek-stage-mid { flex-grow: 1; min-width: 0; }
+.trek-stage-route { font-size: 13px; font-weight: 700; color: #1c1c1e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trek-stage-date { font-size: 11px; color: #8e8e93; margin-top: 1px; }
+.trek-stage-chips { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+.trek-chip { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 5px; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.trek-chip-dist { background: #f0f0f5; color: #3a3a3c; }
+.trek-chip-asc  { background: #e2fbe8; color: #15803d; }
+.trek-chip-desc { background: #fff0ec; color: #c2410c; }
+.trek-chip-time { background: #e5f1ff; color: #0055cc; }
+
+.trek-priority-dot { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; }
+.trek-elev-bar { height: 4px; background: #f2f2f7; border-radius: 2px; margin-top: 6px; overflow: hidden; display: flex; gap: 1px; }
+.trek-elev-asc  { background: #15803d; border-radius: 2px 0 0 2px; height: 100%; }
+.trek-elev-desc { background: #e11d48; border-radius: 0 2px 2px 0; height: 100%; }
+
+.trek-stage-detail { padding: 12px 14px 14px; background: #fafafa; border-top: 1px solid #e5e5ea; }
+.trek-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.trek-detail-cell { background: #fff; border-radius: 8px; padding: 8px 10px; border: 1px solid #f0f0f0; }
+.trek-detail-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #8e8e93; }
+.trek-detail-val { font-size: 13px; font-weight: 600; color: #1c1c1e; margin-top: 2px; }
+.trek-accom-row { background: #fff; border-radius: 8px; padding: 9px 11px; border: 1px solid #f0f0f0; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.trek-accom-name { font-size: 13px; font-weight: 600; color: #1c1c1e; flex-grow: 1; }
+.trek-priority-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; }
+.trek-notes-box { font-size: 12px; line-height: 1.5; color: #3a3a3c; font-style: italic; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 9px 11px; }
+
+.trek-section-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #6c6c70; margin: 14px 0 6px 2px; }
+
+/* Packing list link row — sits below stats bar in trek hero */
+.trek-packing-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+}
+.trek-packing-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--r-md);
+  padding: 7px 14px;
+  text-decoration: none;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.trek-packing-btn:hover {
+  background: rgba(255,255,255,0.2);
+  text-decoration: none;
+  color: #fff;
+}
+.trek-packing-arrow {
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+/* ── IDEA BANK LIBRARY ── */
+.lib-search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.lib-search-input { flex-grow: 1; background: #fff; border: 1px solid #e5e5ea; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; }
+.lib-dest-group { background: #fff; border-radius: 12px; margin-bottom: 10px; overflow: hidden; border: 1px solid #e5e5ea; }
+.lib-dest-hdr { display: flex; align-items: center; gap: 8px; padding: 12px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lib-dest-name { font-weight: 700; font-size: 14px; color: #1c1c1e; flex-grow: 1; }
+.lib-dest-count { font-size: 11px; color: #8e8e93; font-weight: 600; background: #f2f2f7; padding: 2px 8px; border-radius: 10px; }
+.lib-dest-body { padding: 0 14px 12px; border-top: 1px solid #e5e5ea; }
+.lib-cat-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #8e8e93; margin: 10px 0 4px; }
+.lib-entry-row { display: flex; align-items: flex-start; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f2f2f7; }
+.lib-entry-row:last-child { border-bottom: none; }
+.lib-entry-title { font-size: 13px; font-weight: 600; color: #1c1c1e; }
+.lib-entry-sub { font-size: 11px; color: #8e8e93; margin-top: 1px; }
+.lib-entry-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+.lib-action-btn { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: none; cursor: pointer; flex-shrink: 0; min-height: 34px; -webkit-tap-highlight-color: transparent; }
+.lib-action-btn-edit   { color: var(--app-accent); background: #e5f1ff; }
+.lib-action-btn-delete { color: #ff3b30; background: #ffebe9; }
+.lib-share-btn { font-size: 11px; font-weight: 600; color: var(--app-accent); background: #e5f1ff; padding: 4px 10px; border-radius: 8px; border: none; cursor: pointer; flex-shrink: 0; }
+
+/* ── LINGO PHRASE CARD ── */
+.lingo-card { background: #fff; border-radius: 12px; margin-bottom: 10px; overflow: hidden; border: 1px solid #ffe5ec; }
+.lingo-card-hdr { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #fff0f4; }
+.lingo-card-title { font-weight: 700; font-size: 14px; color: #1c1c1e; flex-grow: 1; }
+.lingo-phrase-list { padding: 4px 14px 12px; }
+.lingo-phrase-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f2f2f7; font-size: 13px; }
+.lingo-phrase-row:last-child { border-bottom: none; }
+.lingo-phrase-en { color: #3a3a3c; }
+.lingo-phrase-local { color: #1c1c1e; font-weight: 600; text-align: right; }
+
+/* ── FAVOURITE HEART ── */
+.fav-btn { background: none; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+/* ── .filter-pill-bar / .filter-pill now live in ../../shared/base.css §22 ── */
+
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <div class="header-row">
+      <div class="header-left">
+       <a class="header-home" href="../../index.html" title="Hub">⌂</a>
+        <span class="header-title">Wanderer</span>
+        <span id="syncIndicator" class="sync-indicator">⏳ Syncing...</span>
+      </div>
+      <div class="header-right">
+        <div class="year-ctrl">
+          <button class="year-btn" onclick="changeYear(-1)">
+            <iconify-icon icon="mdi:chevron-left"></iconify-icon>
+          </button>
+          <span id="yearLabel">2026</span>
+          <button class="year-btn" onclick="changeYear(1)">
+            <iconify-icon icon="mdi:chevron-right"></iconify-icon>
+          </button>
+        </div>
+        <span class="header-badge" id="tripBadge" style="display:none"></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="app-nav">
+  <div class="container" style="padding-top:0;padding-bottom:0; display:flex; justify-content:center;">
+    <div class="nav-pills">
+      <button class="nav-pill active" id="tabBtn-calendar" onclick="showTab('calendar')">
+        <iconify-icon icon="mdi:calendar-month"></iconify-icon> Calendar
+      </button>
+      <button class="nav-pill" id="tabBtn-trips" onclick="showTab('trips')">
+        <iconify-icon icon="mdi:format-list-bulleted"></iconify-icon> List
+      </button>
+      <button class="nav-pill" id="tabBtn-library" onclick="showTab('library')">
+        <iconify-icon icon="mdi:lightbulb-on-outline"></iconify-icon> Library
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="app-main">
+  <div class="container">
+    
+    <div class="tab-panel active" id="tab-calendar">
+      <div class="section-headline">Upcoming Trips</div>
+      <div id="upcomingStrip" class="upcoming-strip"></div>
+      
+      <div class="section-headline" style="margin-top:20px;">Yearly Overview</div>
+      <div class="cal-year-grid" id="calGrid"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-trips">
+       <div class="editor-container">
+         
+         <div class="ios-action-bar" id="listActions">
+           <button class="ios-btn-primary" onclick="openTripForm(null)">
+             <iconify-icon icon="mdi:plus"></iconify-icon> New Trip
+           </button>
+           <button class="ios-btn-icon" onclick="promptForGitToken()" title="Configure Git Token">
+             <iconify-icon icon="mdi:key-variant"></iconify-icon>
+           </button>
+           <button class="ios-btn-icon" onclick="exportJSON()" title="Backup Download">
+             <iconify-icon icon="mdi:download"></iconify-icon>
+           </button>
+         </div>
+         
+         <div id="tripList" class="trip-list-wrap"></div>
+       </div>
+    </div>
+
+    <div class="tab-panel" id="tab-library">
+      <div class="editor-container">
+
+        <div class="ios-action-bar">
+          <button class="ios-btn-primary" onclick="openLibraryEntryForm(null)">
+            <iconify-icon icon="mdi:plus"></iconify-icon> Add Idea
+          </button>
+        </div>
+
+        <div class="lib-search-row">
+          <input type="text" id="libSearchInput" class="lib-search-input" placeholder="Search destination or title..." oninput="onLibrarySearchInput(this.value)">
+        </div>
+        <div class="filter-pill-bar">
+          <button class="filter-pill" id="libFilter-all" onclick="setLibraryFilter('all')">All</button>
+          <button class="filter-pill" id="libFilter-accommodation" onclick="setLibraryFilter('accommodation')">Accommodation</button>
+          <button class="filter-pill" id="libFilter-food" onclick="setLibraryFilter('food')">Food &amp; Drink</button>
+          <button class="filter-pill" id="libFilter-sightseeing" onclick="setLibraryFilter('sightseeing')">Sight-Seeing</button>
+        </div>
+
+        <div id="libraryList"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div id="iosOverlay" class="ios-overlay">
+  <div class="ios-sheet" id="iosSheet"></div>
+</div>
+<datalist id="knownDestinations"></datalist>
+
+<script src="../../shared/utils.js"></script>
+<script src="core.js"></script>
+<script src="itinerary.js"></script>
+<script src="adventure.js"></script>
+<script src="library.js"></script>
+</body>
+</html>
